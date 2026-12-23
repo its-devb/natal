@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fffdf9">
+  <title>Nosso Natal ❤️</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600&family=Italiana&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --ink: #25382f;
+      --forest: #315d45;
+      --cream: #dce6db;
+      --gold: #a94a4e;
+      --red: #b8323e;
+      --line: rgba(138, 54, 59, .16);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: "DM Sans", sans-serif;
+      color: var(--ink);
+      background: var(--cream);
+    }
+
+    button { font: inherit; }
+
+    #snow {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(49, 93, 69, .18), transparent 24rem),
+        var(--cream);
+      transition: opacity .8s ease, visibility .8s ease;
+    }
+
+    #loader.done {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loader-inner {
+      text-align: center;
+      animation: loaderIn 1s ease both;
+    }
+
+    .loader-mark {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 24px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(49, 93, 69, .22);
+      border-radius: 50%;
+      font-family: "Italiana", serif;
+      color: var(--red);
+      font-size: 30px;
+    }
+
+    .loader-inner p {
+      margin: 0 0 14px;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      font-size: 10px;
+    }
+
+    .loader-line {
+      width: 180px;
+      height: 1px;
+      margin: auto;
+      background: rgba(103, 76, 69, .16);
+      overflow: hidden;
+    }
+
+    .loader-line::after {
+      content: "";
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--red);
+      transform: translateX(-100%);
+      animation: load 2.4s ease forwards;
+    }
+
+    .site {
+      position: relative;
+      height: 100%;
+      isolation: isolate;
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      align-content: center;
+      padding: 48px clamp(24px, 7vw, 96px) 86px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: opacity .38s ease, transform .38s ease, visibility .38s;
+      overflow-y: auto;
+    }
+
+    .page.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .hero {
+      background:
+        radial-gradient(circle at 90% 20%, rgba(49, 93, 69, .16), transparent 30rem),
+        linear-gradient(90deg, rgba(205, 220, 203, .96) 0%, rgba(205, 220, 203, .88) 55%, rgba(188, 209, 187, .78) 100%),
+        url("https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=1800&q=88") center/cover;
+    }
+
+    .dark {
+      background:
+        radial-gradient(circle at 90% 15%, rgba(49, 93, 69, .34), transparent 30rem),
+        linear-gradient(135deg, #b9ceb9, #d8e4d6 74%);
+    }
+
+    .content { position: relative; z-index: 2; width: min(720px, 100%); }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--forest);
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      font-size: 10px;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 34px;
+      height: 1px;
+      background: var(--forest);
+    }
+
+    h1, h2 {
+      margin: 0;
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 500;
+      line-height: .96;
+    }
+
+    h1 {
+      max-width: 650px;
+      font-family: "Italiana", serif;
+      font-size: clamp(52px, 8.2vw, 112px);
+      letter-spacing: -.04em;
+    }
+
+    h2 {
+      max-width: 700px;
+      font-size: clamp(44px, 6vw, 82px);
+    }
+
+    .script {
+      color: var(--gold);
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: clamp(30px, 4vw, 48px);
+      margin-top: 18px;
+    }
+
+    .lead {
+      max-width: 520px;
+      margin: 26px 0 0;
+      color: #756964;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 24px;
+      margin-top: 34px;
+      padding: 15px 20px 15px 24px;
+      border: 1px solid var(--red);
+      border-radius: 999px;
+      background: var(--red);
+      color: #fffaf7;
+      cursor: pointer;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-size: 10px;
+      transition: .3s ease;
+    }
+
+    .btn span {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #fffdf9;
+      color: var(--red);
+      transition: transform .3s ease;
+    }
+
+    .btn:hover { background: #982631; color: #fffdf9; }
+    .btn:hover span { background: #fffdf9; color: var(--red); transform: translateX(3px); }
+
+    .gallery + .btn {
+      border-color: #b45259;
+      background: #b45259;
+    }
+
+    .gallery + .btn span { color: #b45259; }
+    .gallery + .btn:hover { border-color: #98454b; background: #98454b; }
+
+    .gallery {
+      width: min(880px, 100%);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(10px, 2vw, 22px);
+      margin-top: 38px;
+    }
+
+    .memory {
+      position: relative;
+      height: clamp(190px, 31vh, 310px);
+      overflow: hidden;
+      border: 1px solid rgba(49, 93, 69, .2);
+    }
+
+    .memory:nth-child(2) { transform: translateY(24px); }
+
+    .memory img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(.78) sepia(.08);
+      transition: transform .8s ease, filter .8s ease;
+    }
+
+    .memory:hover img { transform: scale(1.05); filter: saturate(1); }
+
+    .memory-number {
+      position: absolute;
+      z-index: 2;
+      left: 18px;
+      bottom: 16px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 18px;
+      color: white;
+      text-shadow: 0 2px 12px rgba(35, 22, 20, .8);
+    }
+
+    .letter-wrap {
+      display: grid;
+      grid-template-columns: minmax(220px, .75fr) minmax(300px, 1fr);
+      gap: clamp(30px, 7vw, 90px);
+      align-items: center;
+      width: min(1000px, 100%);
+    }
+
+    .letter {
+      max-height: 58vh;
+      overflow-y: auto;
+      padding: 34px clamp(24px, 4vw, 48px);
+      background: var(--cream);
+      color: #29362f;
+      border: 0;
+      border-left: 2px solid rgba(49, 93, 69, .48);
+      box-shadow: 0 10px 32px rgba(38, 63, 47, .06);
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(17px, 2vw, 21px);
+      line-height: 1.55;
+    }
+
+    .signature {
+      display: block;
+      margin-top: 16px;
+      color: var(--red);
+      font-style: italic;
+      font-size: 24px;
+    }
+
+    .ending {
+      max-width: 670px;
+      padding: clamp(28px, 6vw, 64px);
+      border-left: 2px solid var(--forest);
+      background: rgba(255,255,255,.52);
+    }
+
+    .nav {
+      position: fixed;
+      z-index: 40;
+      left: clamp(24px, 7vw, 96px);
+      bottom: 26px;
+      right: clamp(24px, 7vw, 96px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, .58);
+      border-radius: 999px;
+      background: rgba(235, 243, 236, .38);
+      -webkit-backdrop-filter: blur(20px) saturate(155%);
+      backdrop-filter: blur(20px) saturate(155%);
+      box-shadow:
+        0 10px 30px rgba(29, 61, 39, .14),
+        inset 0 1px rgba(255, 255, 255, .68);
+      pointer-events: none;
+    }
+
+    .dots {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .dot {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .dot::before {
+      content: "";
+      display: block;
+      width: 100%;
+      height: 1px;
+      background: rgba(49, 93, 69, .22);
+      transition: .3s;
+    }
+
+    .dot.active::before {
+      height: 2px;
+      background: var(--forest);
+      transform: scaleY(1);
+    }
+
+    .counter {
+      color: var(--red);
+      font-family: "Cormorant Garamond", serif;
+      font-size: 15px;
+      letter-spacing: .12em;
+      pointer-events: auto;
+    }
+
+    .counter span { opacity: .45; }
+
+    @keyframes loaderIn { from { opacity: 0; transform: translateY(12px); } }
+    @keyframes load { to { transform: translateX(0); } }
+    .next-btn {
+      margin: 0;
+      padding: 11px 14px 11px 18px;
+      gap: 14px;
+      border-color: rgba(255, 255, 255, .58);
+      background: rgba(184, 50, 62, .9);
+      -webkit-backdrop-filter: blur(14px) saturate(145%);
+      backdrop-filter: blur(14px) saturate(145%);
+      box-shadow:
+        0 5px 16px rgba(128, 33, 43, .2),
+        inset 0 1px rgba(255, 255, 255, .3);
+      pointer-events: auto;
+    }
+
+    .next-btn span {
+      width: 25px;
+      height: 25px;
+    }
+
+    @media (max-width: 720px) {
+      .page { padding: 32px 22px 100px; align-content: start; }
+      .hero { align-content: center; }
+      h1 { font-size: clamp(48px, 16vw, 78px); }
+      h2 { font-size: clamp(40px, 13vw, 58px); }
+      .gallery {
+        display: flex;
+        gap: 12px;
+        margin-top: 26px;
+        padding: 0 2px 14px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(184, 50, 62, .45) transparent;
+      }
+      .memory {
+        flex: 0 0 76vw;
+        height: min(36vh, 250px);
+        min-height: 190px;
+        scroll-snap-align: start;
+      }
+      .memory:nth-child(2) { transform: none; }
+      .memory-number { left: 15px; bottom: 12px; font-size: 16px; }
+      .letter-wrap { grid-template-columns: 1fr; gap: 18px; }
+      .letter-wrap h2 { font-size: 38px; }
+      .letter { max-height: none; padding: 22px 20px; font-size: 17px; }
+      .ending { margin-top: 8vh; }
+      .nav {
+        left: 18px;
+        right: 18px;
+        bottom: 12px;
+        gap: 8px;
+        padding: 8px 10px;
+      }
+      .dots { gap: 3px; }
+      .dot { width: 22px; height: 28px; }
+      .next-btn { gap: 8px; padding: 9px 10px 9px 13px; font-size: 9px; }
+      .counter { font-size: 13px; }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="snow"></canvas>
+
+  <div id="loader" aria-live="polite">
+    <div class="loader-inner">
+      <div class="loader-mark">N°</div>
+      <p>Preparando sua surpresa</p>
+      <div class="loader-line"></div>
+    </div>
+  </div>
+
+  <main class="site">
+    <section class="page hero active">
+      <div class="content">
+        <div class="eyebrow">25 de dezembro • Nosso Natal</div>
+        <h1>Meu Natal fica mais bonito com você.</h1>
+        <div class="script">Feliz Natal, meu amor</div>
+        <p class="lead">Preparei um pequeno percurso com lembranças e palavras feitas especialmente para você.</p>
+        <button class="btn" onclick="go(1)">Abrir a surpresa <span>→</span></button>
+      </div>
+    </section>
+
+    <section class="page dark">
+      <div class="content">
+        <div class="eyebrow">Nossas lembranças</div>
+        <h2>Meu lugar favorito é ao seu lado.</h2>
+      </div>
+      <div class="gallery">
+        <figure class="memory">
+          <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=900&q=85" alt="Momento especial a dois">
+          <figcaption class="memory-number">01 — Nós</figcaption>
+        </figure>
+        <figure class="memory">
+          <img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=900&q=85" alt="Lembrança especial">
+          <figcaption class="memory-number">02 — Sempre</figcaption>
+        </figure>
+        <figure class="memory">
+          <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=85" alt="Momentos felizes">
+          <figcaption class="memory-number">03 — Juntos</figcaption>
+        </figure>
+      </div>
+      <button class="btn" onclick="go(2)">Continuar <span>→</span></button>
+    </section>
+
+    <section class="page dark">
+      <div class="letter-wrap">
+        <div>
+          <div class="eyebrow">Uma carta para você</div>
+          <h2>Com todo<br>meu carinho.</h2>
+        </div>
+        <article class="letter">
+          Meu amor,<br><br>
+          Neste Natal, quero que você saiba o quanto é especial para mim. Talvez eu não consiga colocar em palavras tudo o que sinto, mas ter você na minha vida torna meus dias muito melhores.<br><br>
+          Sou grato por cada conversa, cada risada, cada abraço e cada momento que compartilhamos. Não quero apenas um Natal bonito. Quero continuar construindo lembranças com você, vivendo novas histórias e tendo muitos outros Natais ao seu lado.<br><br>
+          Você é um dos presentes mais especiais que a vida me deu.
+          <span class="signature">Com amor, seu namorado ❤️</span>
+        </article>
+        <button class="btn" onclick="go(3)">Continuar <span>→</span></button>
+      </div>
+    </section>
+
+    <section class="page dark">
+      <div class="content ending">
+        <div class="eyebrow">Com carinho</div>
+        <h2>Que a gente viva muitos Natais juntos.</h2>
+        <p class="lead">Obrigado por fazer parte dos meus dias e por deixar tudo mais bonito. Feliz Natal, meu amor. ❤️</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="nav" aria-label="Navegação da surpresa">
+    <div class="dots">
+      <button class="dot active" onclick="go(0)" aria-label="Página 1"></button>
+      <button class="dot" onclick="go(1)" aria-label="Página 2"></button>
+      <button class="dot" onclick="go(2)" aria-label="Página 3"></button>
+      <button class="dot" onclick="go(3)" aria-label="Página 4"></button>
+    </div>
+    <div class="counter"><b id="currentPage">01</b> <span>/ 04</span></div>
+    <button class="btn next-btn" id="nextButton" onclick="advancePage()">Próxima parte <span>→</span></button>
+  </nav>
+
+  <script>
+    let current = 0;
+    const pages = [...document.querySelectorAll(".page")];
+    const dots = [...document.querySelectorAll(".dot")];
+    const nextButton = document.getElementById("nextButton");
+
+    function go(index) {
+      current = Math.max(0, Math.min(pages.length - 1, index));
+      pages.forEach((page, i) => page.classList.toggle("active", i === current));
+      dots.forEach((dot, i) => dot.classList.toggle("active", i === current));
+      document.getElementById("currentPage").textContent = String(current + 1).padStart(2, "0");
+      nextButton.innerHTML = current === pages.length - 1
+        ? 'Voltar ao início <span>↺</span>'
+        : 'Próxima parte <span>→</span>';
+    }
+
+    function advancePage() {
+      go(current === pages.length - 1 ? 0 : current + 1);
+    }
+
+    window.addEventListener("load", () => {
+      setTimeout(() => document.getElementById("loader").classList.add("done"), 2400);
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "ArrowRight") go(current + 1);
+      if (event.key === "ArrowLeft") go(current - 1);
+    });
+
+    const canvas = document.getElementById("snow");
+    const ctx = canvas.getContext("2d");
+    let flakes = [];
+
+    function resize() {
+      canvas.width = innerWidth * devicePixelRatio;
+      canvas.height = innerHeight * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      flakes = Array.from({ length: innerWidth < 600 ? 45 : 90 }, () => ({
+        x: Math.random() * innerWidth,
+        y: Math.random() * innerHeight,
+        r: Math.random() * 1.8 + .4,
+        speed: Math.random() * .55 + .18,
+        drift: Math.random() * .35 - .175
+      }));
+    }
+
+    function snow() {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      ctx.fillStyle = "rgba(255, 255, 255, .8)";
+      ctx.shadowColor = "rgba(49, 93, 69, .48)";
+      ctx.shadowBlur = 3;
+      flakes.forEach(flake => {
+        ctx.beginPath();
+        ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+        ctx.fill();
+        flake.y += flake.speed;
+        flake.x += flake.drift;
+        if (flake.y > innerHeight) {
+          flake.y = -5;
+          flake.x = Math.random() * innerWidth;
+        }
+      });
+      requestAnimationFrame(snow);
+    }
+
+    addEventListener("resize", resize);
+    resize();
+    snow();
+  </script>
+</body>
+</html>
